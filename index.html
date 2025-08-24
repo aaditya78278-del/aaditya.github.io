@@ -1,0 +1,372 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aaditya's Blog</title>
+  <meta name="description" content="A simple, fast, one-file blog by Aaditya. Easy to edit, mobile-friendly, with search, tags, dark mode, and spots for ads/affiliate." />
+  <meta name="theme-color" content="#0ea5e9" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #0f172a; /* slate-900 */
+      --muted: #475569; /* slate-600 */
+      --card: #f8fafc; /* slate-50 */
+      --primary: #0ea5e9; /* sky-500 */
+      --ring: rgba(14,165,233,.35);
+      --border: #e2e8f0; /* slate-200 */
+    }
+    .dark {
+      --bg: #0b1220;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --card: #0f172a;
+      --primary: #38bdf8;
+      --ring: rgba(56,189,248,.35);
+      --border: #1f2937;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 16px; }
+    header { position: sticky; top: 0; backdrop-filter: saturate(180%) blur(10px); background: color-mix(in oklab, var(--bg) 85%, transparent); border-bottom: 1px solid var(--border); z-index: 10; }
+    nav { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: .2px; }
+    .brand .logo { width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), #22c55e); display: grid; place-items: center; color: white; font-weight: 900; box-shadow: 0 8px 30px rgba(14,165,233,.35); }
+    .grow { flex: 1; }
+
+    .search { position: relative; max-width: 420px; width: 100%; }
+    .search input {
+      width: 100%; padding: 10px 12px 10px 36px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text);
+      outline: none; box-shadow: 0 0 0 0 var(--ring);
+    }
+    .search input:focus { box-shadow: 0 0 0 4px var(--ring); border-color: var(--primary); }
+    .search .icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); opacity: .6; }
+
+    .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 12px; border-radius: 12px; cursor: pointer; }
+    .btn:hover { filter: brightness(1.05); }
+
+    .hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 20px; padding: 24px 0; align-items: center; }
+    .hero .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(24px, 3.4vw, 40px); line-height: 1.15; }
+    .muted { color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .post-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: clip; display: flex; flex-direction: column; }
+    .post-card .thumb { height: 150px; background-size: cover; background-position: center; }
+    .post-card .content { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .tag { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: color-mix(in oklab, var(--card) 70%, var(--primary)); opacity: .9; }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    .tags-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+    .tags-bar .chip { padding: 6px 10px; border: 1px solid var(--border); background: var(--card); border-radius: 999px; cursor: pointer; font-size: 14px; }
+    .tags-bar .chip.active { outline: 4px solid var(--ring); border-color: var(--primary); }
+
+    .single { max-width: 840px; margin: 0 auto; }
+    .single h1 { margin-top: 8px; margin-bottom: 10px; font-size: clamp(24px, 3.2vw, 44px); }
+    .single .cover { width: 100%; aspect-ratio: 16/9; border-radius: 16px; object-fit: cover; border: 1px solid var(--border); }
+    .prose p { margin: 1em 0; }
+    .prose code { background: color-mix(in oklab, var(--card) 40%, #000); padding: 2px 6px; border-radius: 6px; }
+    pre { background: #0b1020; color: #e5e7eb; padding: 14px; border-radius: 12px; overflow: auto; border: 1px solid #111827; }
+
+    footer { margin: 40px 0 20px; color: var(--muted); font-size: 14px; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .hero { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      nav { gap: 8px; }
+      .search { max-width: 100%; }
+    }
+
+    /* Placeholder ad blocks */
+    .ad-box { border: 1px dashed var(--border); background: color-mix(in oklab, var(--card) 85%, transparent); padding: 10px; border-radius: 12px; text-align: center; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav>
+        <div class="brand"><div class="logo">A</div> <span>Aaditya's Blog</span></div>
+        <div class="grow"></div>
+        <div class="search">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input id="search" type="search" placeholder="Search posts, tags... (Ctrl+/)" />
+        </div>
+        <button id="themeBtn" class="btn" title="Toggle dark mode">🌙</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="app">
+    <!-- HERO -->
+    <section class="hero" id="home-hero">
+      <div class="card">
+        <h1>Welcome 👋 — Learn, Build, and Grow</h1>
+        <p class="muted">This is a super simple one-file blog you can edit in minutes. Add posts, enable ads, and share with friends. Built with plain HTML, CSS, and JS (no frameworks).</p>
+        <div class="tags-bar" id="tagsBar"></div>
+        <div class="ad-box">Ad spot (e.g., Google AdSense)</div>
+      </div>
+      <div class="card">
+        <strong>Quick Stats</strong>
+        <ul class="muted">
+          <li>Fast, mobile-friendly</li>
+          <li>Search + Tags + Dark Mode</li>
+          <li>Single post view with deep link</li>
+          <li>One HTML file — easy to host on GitHub Pages</li>
+        </ul>
+        <div class="ad-box" style="margin-top:10px">Affiliate box (e.g., books you recommend)</div>
+      </div>
+    </section>
+
+    <!-- POSTS GRID -->
+    <section id="postsGrid" class="grid" aria-live="polite"></section>
+
+    <!-- SINGLE POST -->
+    <article id="singleView" class="single" style="display:none">
+      <a href="./">← Back to all posts</a>
+      <img id="singleCover" class="cover" alt="" />
+      <h1 id="singleTitle"></h1>
+      <div class="meta" id="singleMeta"></div>
+      <div class="ad-box" style="margin:12px 0">Ad spot</div>
+      <div class="prose" id="singleContent"></div>
+      <div class="tags-bar" id="singleTags"></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:24px 0">
+      <div class="ad-box">Another ad spot</div>
+    </article>
+  </main>
+
+  <footer class="container">
+    <p>© <span id="year"></span> Aaditya • Built with ♥ • <a href="#" id="rssLink">RSS</a></p>
+  </footer>
+
+  <script>
+    // --- Persisted dark mode toggle ---
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      root.classList.toggle('dark');
+      localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // --- Data: Edit your posts here ---
+    /**
+     * How to add a post:
+     * 1) Copy one object below and change: title, date, tags, summary, cover, content (HTML allowed).
+     * 2) slug must be unique and URL-safe (e.g., "learn-html-fast").
+     */
+    const POSTS = [
+      {
+        slug: 'welcome-to-my-blog',
+        title: 'Welcome to My Blog',
+        date: '2025-08-24',
+        tags: ['intro', 'updates'],
+        summary: 'What this site is about and how you can use it to learn quickly.',
+        cover: 'https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1280&auto=format&fit=crop',
+        content: `
+          <p>Hey! I'm Aaditya and this is my simple blog. I post study tips, HTML lessons, and sometimes Minecraft tricks 😉.</p>
+          <p>If you like the content, share it with friends. I might add Google AdSense and affiliate links later to earn pocket money.</p>
+          <h3>What you'll find here</h3>
+          <ul>
+            <li>Very short, clear tutorials</li>
+            <li>Copy-paste code blocks</li>
+            <li>Revision notes before exams</li>
+          </ul>
+          <p>Have ideas? Comment by emailing me at <code>your-email@example.com</code> (replace later).</p>
+        `,
+      },
+      {
+        slug: 'html-in-10-minutes',
+        title: 'HTML in 10 Minutes (for absolute beginners)',
+        date: '2025-08-23',
+        tags: ['html', 'web', 'beginner'],
+        summary: 'A lightning-fast introduction to HTML with a ready template.',
+        cover: 'https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=1280&auto=format&fit=crop',
+        content: `
+          <p>HTML is the structure of a webpage. Here's a tiny template you can save as <code>index.html</code> and open in your browser:</p>
+          <pre>&lt;!DOCTYPE html&gt;\n&lt;html lang="en"&gt;\n&lt;head&gt;\n  &lt;meta charset="utf-8" /&gt;\n  &lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;\n  &lt;title&gt;My First Page&lt;/title&gt;\n&lt;/head&gt;\n&lt;body&gt;\n  &lt;h1&gt;Hello World!&lt;/h1&gt;\n  &lt;p&gt;I made a website 🎉&lt;/p&gt;\n&lt;/body&gt;\n&lt;/html&gt;</pre>
+          <p>Tip: Use headings <code>&lt;h1&gt;..&lt;h6&gt;</code>, paragraphs <code>&lt;p&gt;</code>, images <code>&lt;img&gt;</code>, and links <code>&lt;a&gt;</code>. Keep it simple.</p>
+        `,
+      },
+      {
+        slug: 'minecraft-nether-survival-tips',
+        title: 'Minecraft: 7 Nether Survival Tips',
+        date: '2025-08-20',
+        tags: ['minecraft', 'gaming'],
+        summary: 'Stop getting lost or dying in the Nether with these quick tips.',
+        cover: 'https://images.unsplash.com/photo-1610911463161-16b5e92d6578?q=80&w=1280&auto=format&fit=crop',
+        content: `
+          <ol>
+            <li>Always carry a stack of cobblestone and mark your path.</li>
+            <li>Use coordinates (F3 on Java) to note the portal location.</li>
+            <li>Wear gold armor to avoid Piglin aggro.</li>
+            <li>Bring fire resistance potions if possible.</li>
+            <li>Use a bow for Ghasts; reflect fireballs with timing.</li>
+            <li>Don’t mine straight into walls—lava flows fast!</li>
+            <li>Keep valuables in an Ender Chest.</li>
+          </ol>
+        `,
+      },
+    ];
+
+    // --- Utilities ---
+    const $ = (sel) => document.querySelector(sel);
+    const byId = (id) => document.getElementById(id);
+    const params = new URLSearchParams(location.search);
+
+    // --- Render tags bar ---
+    function collectTags() {
+      const set = new Set();
+      POSTS.forEach(p => p.tags.forEach(t => set.add(t)));
+      return Array.from(set).sort();
+    }
+
+    let activeTag = '';
+
+    function renderTagsBar() {
+      const tags = collectTags();
+      const bar = byId('tagsBar');
+      bar.innerHTML = '';
+      const all = document.createElement('button');
+      all.textContent = 'All';
+      all.className = 'chip' + (!activeTag ? ' active' : '');
+      all.onclick = () => { activeTag = ''; renderAll(); };
+      bar.appendChild(all);
+      tags.forEach(tag => {
+        const btn = document.createElement('button');
+        btn.textContent = '#' + tag;
+        btn.className = 'chip' + (activeTag === tag ? ' active' : '');
+        btn.onclick = () => { activeTag = tag; renderAll(); };
+        bar.appendChild(btn);
+      });
+    }
+
+    // --- Render posts grid ---
+    function postToCard(p) {
+      const el = document.createElement('article');
+      el.className = 'post-card';
+      el.innerHTML = `
+        <div class="thumb" style="background-image:url('${p.cover}')" aria-hidden="true"></div>
+        <div class="content">
+          <div class="meta">${new Date(p.date).toLocaleDateString()} • ${p.tags.map(t=>#${t}).join(' ')}</div>
+          <h3 style="margin:0">${p.title}</h3>
+          <p class="muted" style="margin:0">${p.summary}</p>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <a class="btn" href="?post=${encodeURIComponent(p.slug)}">Read</a>
+            <a class="btn" href="#" onclick="copyLink(event, '${p.slug}')">Copy Link</a>
+          </div>
+        </div>`;
+      return el;
+    }
+
+    function renderGrid(list) {
+      const grid = byId('postsGrid');
+      grid.innerHTML = '';
+      list.forEach(p => grid.appendChild(postToCard(p)));
+    }
+
+    // --- Search ---
+    const search = byId('search');
+    function getFiltered() {
+      const q = search.value.trim().toLowerCase();
+      return POSTS.filter(p => {
+        const matchTag = !activeTag || p.tags.includes(activeTag);
+        const matchQ = !q || [p.title, p.summary, p.tags.join(' '), p.content.replace(/<[^>]*>/g,'')].join(' ').toLowerCase().includes(q);
+        return matchTag && matchQ;
+      }).sort((a,b) => b.date.localeCompare(a.date));
+    }
+
+    search.addEventListener('input', () => renderGrid(getFiltered()));
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === '/') { e.preventDefault(); search.focus(); }
+    });
+
+    // --- Single post view ---
+    function showSingle(slug) {
+      const p = POSTS.find(x => x.slug === slug);
+      if (!p) return;
+      byId('home-hero').style.display = 'none';
+      byId('postsGrid').style.display = 'none';
+      byId('singleView').style.display = '';
+      byId('singleCover').src = p.cover;
+      byId('singleCover').alt = p.title;
+      byId('singleTitle').textContent = p.title;
+      byId('singleMeta').textContent = new Date(p.date).toLocaleDateString() + ' • ' + p.tags.map(t=> #${t}).join(' ');
+      byId('singleContent').innerHTML = p.content;
+      const tagBar = byId('singleTags');
+      tagBar.innerHTML = '';
+      p.tags.forEach(t => {
+        const b = document.createElement('button');
+        b.className = 'chip';
+        b.textContent = '#' + t;
+        b.onclick = () => { activeTag = t; history.pushState({}, '', './'); showHome(); };
+        tagBar.appendChild(b);
+      })
+      document.title = p.title + ' — Aaditya\'s Blog';
+    }
+
+    function showHome() {
+      byId('singleView').style.display = 'none';
+      byId('home-hero').style.display = '';
+      byId('postsGrid').style.display = 'grid';
+      renderTagsBar();
+      renderGrid(getFiltered());
+      document.title = "Aaditya's Blog";
+    }
+
+    function copyLink(e, slug) {
+      e.preventDefault();
+      const url = location.origin + location.pathname + '?post=' + encodeURIComponent(slug);
+      navigator.clipboard.writeText(url).then(()=>{
+        alert('Link copied!');
+      });
+    }
+
+    // --- RSS (basic) ---
+    // Generates a tiny RSS feed string (for later export if needed)
+    function generateRSS() {
+      const items = POSTS.map(p => \n  <item>\n    <title><![CDATA[${p.title}]]></title>\n    <link>${location.origin + location.pathname}?post=${encodeURIComponent(p.slug)}</link>\n    <pubDate>${new Date(p.date).toUTCString()}</pubDate>\n    <description><![CDATA[${p.summary}]]></description>\n  </item>).join('');
+      return <?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>Aaditya's Blog</title>\n  <link>${location.origin + location.pathname}</link>\n  <description>Simple RSS feed</description>${items}\n</channel>\n</rss>;
+    }
+
+    byId('rssLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      const blob = new Blob([generateRSS()], {type: 'application/rss+xml'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'feed.xml'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // --- Init ---
+    byId('year').textContent = new Date().getFullYear();
+    if (params.get('post')) {
+      showSingle(params.get('post'));
+    } else {
+      showHome();
+    }
+
+    // --- Monetization placeholders ---
+    // Replace with your AdSense script when ready. Example (do this after you get approved):
+    // const adsScript = document.createElement('script');
+    // adsScript.async = true;
+    // adsScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=YOUR_CLIENT_ID';
+    // adsScript.crossOrigin = 'anonymous';
+    // document.head.appendChild(adsScript);
+  </script>
+</body>
+</html>
